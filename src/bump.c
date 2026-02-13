@@ -36,11 +36,60 @@ void mmap(size_t cur, size_t size) {
 
 
 int main(int argc, char *argv[]) {
-    if (argc < 2) {
+    if (argc != 2) {
         printf("Usage: %s <input.txt>\n", argv[0]);
         return 1;
     }
 
-// your solution goes here
+    //Open file
+    FILE *fp = fopen(argv[1], "r");
+    if (!fp){
+        perror("fopen");
+        return 1;
+    }
+
+    //Create variable to hold current location and each line
+    size_t cur = 0;
+    char line[100];
+
+    //Read each line from input
+    while (fgets(line, sizeof(line), fp)){
+        //Create variable to hold the action called and the number
+        char action[20] = {0};
+        unsigned int n = 0;
+
+        //Store the action and number and store amount of vals stored
+        int vals = sscanf(line, "%s %u", action, &n);
+        //Check all lines that werent empty
+        if (vals >= 1){
+            //Check if allocate
+            if (strcmp(action, "alloc") == 0){
+                //Check if space for allocation
+                if (cur + (size_t)n <= MEMORY_SIZE){
+                    //Increment and print
+                    cur += (size_t)n;
+                    printf("alloc %u: OK ptr=%zu\n", n, cur);
+                } 
+                else{
+                    //Print fail
+                    printf("alloc %u: FAILED ptr=%zu\n", n, cur);
+                }
+            } 
+            //Check for deaoolcate
+            else if (strcmp(action, "dealloc") == 0){
+                //Reset to 0 and print
+                cur = 0;
+                printf("dealloc: OK\n");
+            } 
+            //Check for mmap
+            else if (strcmp(action, "mmap") == 0){
+                //Call mmap
+                mmap(cur, MEMORY_SIZE);
+            }
+        }
+    }
+
+    fclose(fp);
+
     return 0;
 }
