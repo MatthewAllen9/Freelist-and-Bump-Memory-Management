@@ -201,6 +201,10 @@ int main(int argc, char *argv[]){
     //Create counter to count allocations made
     size_t alloc_count = 0;
 
+    //Create variable to hold best waste remainder
+    uint16_t best_waste = 0;
+    uint16_t found = 0;
+
     //Read each line
     char line[100];
     while (fgets(line, sizeof(line), fp)){
@@ -236,18 +240,15 @@ int main(int argc, char *argv[]){
                 uint16_t cur = 0;
                 uint16_t chosen = UINT16_MAX;
 
-                //Create variable to hold best current size
-                uint16_t best_size = 0;
-
                 //Check for best fit
                 if (strategy == 2){
-                    //Set best size to the biggest possible single block
-                    best_size = UINT16_MAX;
+                    //Start with biggest possible waste
+                    best_waste = UINT16_MAX;
                 } 
                 //Check for worst case
                 else if (strategy == 3){
-                    //Start with smallest possible block
-                    best_size = 0;
+                    //Start with smallest possible waste
+                    best_waste = 0;
                 }
 
                 //Loop through all blocks
@@ -266,20 +267,26 @@ int main(int argc, char *argv[]){
                             chosen = cur;
                             break;
                         }
+
+                        //Calcuate waste remainder
+                        uint16_t waste = (uint16_t)(size - final);
+
                         //Best fit algorithm
-                        else if (strategy == 2){
-                            //Check if blocks size is smaller and update
-                            if (size <= best_size){
-                                best_size = size;
+                        if (strategy == 2){
+                            //Check if blocks remainder is less and update
+                            if (!found || waste < best_waste){
+                                best_waste = waste;
                                 chosen = cur;
+                                found = 1;
                             }
                         }
                         //Worst fit algorithm
                         else{
-                            if (size > best_size){
-                                //Check if block is bigger and update
-                                best_size = size;
+                            //Check if blocks remainder is greater and update
+                            if (!found || waste > best_waste){
+                                best_waste = waste;
                                 chosen = cur;
+                                found = 1;
                             }
                         }
                     }
