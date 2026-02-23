@@ -281,7 +281,7 @@ int main(int argc, char *argv[]){
                         //Worst fit algorithm
                         else{
                             //Check if blocks remainder is greater and update
-                            if (chosen == UINT16_MAX || waste < best_waste) {
+                            if (chosen == UINT16_MAX || waste < best_waste){
                                 best_waste = waste;
                                 chosen = cur;
                             }
