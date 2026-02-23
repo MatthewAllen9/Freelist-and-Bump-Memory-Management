@@ -101,31 +101,56 @@ int main(int argc, char *argv[]){
     } 
     //Check with strategy flag
     else if (argc == 3){
-        //Check if flag is f
-        if (strcmp(argv[1], "-f") == 0){
-            //Set strategy
-            strategy = 1;
-        } 
-        else if (strcmp(argv[1], "-b") == 0){
-            strategy = 2;
-        } 
-        else if (strcmp(argv[1], "-w") == 0){
-            strategy = 3;
-        } 
-        else if (strcmp(argv[1], "-h") == 0){
-            usage();
-            return 0;
+        //Check if first argument is the flag
+        if (argv[1][0] == '-'){
+            //Set flag
+            if (strcmp(argv[1], "-f") == 0){
+                strategy = 1;
+            }
+            else if (strcmp(argv[1], "-b") == 0){
+                strategy = 2;
+            } 
+            else if (strcmp(argv[1], "-w") == 0){
+                strategy = 3;
+            }
+            else if (strcmp(argv[1], "-h") == 0){ 
+                usage();
+                return 0;
+            }
+            else{ 
+                usage();
+                return 1;
+            }
+            fName = argv[2];
+        }
+        //Check if flag is second arguement
+        else if (argv[2][0] == '-'){
+            //Set flags
+            if (strcmp(argv[2], "-f") == 0){
+                strategy = 1;
+            }
+            else if (strcmp(argv[2], "-b") == 0){
+                strategy = 2;
+            }
+            else if (strcmp(argv[2], "-w") == 0){
+                strategy = 3;
+            }
+            else if (strcmp(argv[2], "-h") == 0){ 
+                usage();
+                return 0;
+            }
+            else{ 
+                usage();
+                return 1;
+            }
+            fName = argv[1];
         }
         else{
-            //Invalid flag
             usage();
             return 1;
         }
-        //Set filename
-        fName = argv[2];
-    } 
+    }
     else{
-        //Return invalid arguement
         usage();
         return 1;
     }
