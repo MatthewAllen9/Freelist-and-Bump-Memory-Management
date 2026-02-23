@@ -86,8 +86,223 @@ void usage() {
     printf("  mmap               show memory map\n");
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[]){
+    int strategy = 1;
+    const char *fName = NULL;
 
-    // your solution goes here
+    //Check correct command line argument for no flag
+    if (argc == 2){
+        if (strcmp(argv[1], "-h") == 0){
+            usage();
+            return 0;
+        }
+        //Set filename
+        fName = argv[1];
+    } 
+    //Check with strategy flag
+    else if (argc == 3){
+        //Check if flag is f
+        if (strcmp(argv[1], "-f") == 0){
+            //Set strategy
+            strategy = 1;
+        } 
+        else if (strcmp(argv[1], "-b") == 0){
+            strategy = 2;
+        } 
+        else if (strcmp(argv[1], "-w") == 0){
+            strategy = 3;
+        } 
+        else if (strcmp(argv[1], "-h") == 0){
+            usage();
+            return 0;
+        }
+        else{
+            //Invalid flag
+            usage();
+            return 1;
+        }
+        //Set filename
+        fName = argv[2];
+    } 
+    else{
+        //Return invalid arguement
+        usage();
+        return 1;
+    }
+
+    //Print strategy
+    if (strategy == 1){
+        printf("Strategy: first-fit\n");
+    }
+    else if (strategy == 2){
+        printf("Strategy: best-fit\n");
+    }
+    else{
+        printf("Strategy: worst-fit\n");
+    }
+
+
+    //Open file
+    FILE *fp = fopen(fName, "r");
+    if (!fp){
+        perror("fopen");
+        return 1;
+    }
+
+    //Create array to hold headers
+    static uint8_t memory[MEMORY_SIZE];
+
+    //Initialize 1 block
+    uint16_t *h0 = (uint16_t *)memory;
+    //prev
+    h0[0] = UINT16_MAX;
+    //next
+    h0[1] = UINT16_MAX;
+    //size
+    h0[2] = MEMORY_SIZE;   
+    //used
+    h0[3] = 0;
+
+    //Create variables to store the allocated addresses to store ids
+    size_t max = 50;
+    uint16_t *alloc_addr = malloc(max * sizeof(uint16_t));
+
+    //Return if memory fail
+    if (!alloc_addr){
+        fclose(fp);
+        return 1;
+    }
+
+    //Create counter to count allocations made
+    size_t alloc_count = 0;
+
+    //Read each line
+    char line[100];
+    while (fgets(line, sizeof(line), fp)){
+        //Create variable to hold the action called and the number
+        char action[20] = {0};
+        unsigned int n = 0;
+
+        //Store the action and number and store amount of vals stored
+        int vals = sscanf(line, "%s %u", action, &n);
+
+        //Check all lines that werent empty
+        if (vals >= 1){
+            //Check if alloc action
+            if (strcmp(action, "alloc") == 0){
+                //Align the data and store amount of space needed plus header space
+                uint16_t data_aligned = n;
+
+                //Check if not aligned
+                if (data_aligned % 8 != 0){
+                    //Align it
+                    data_aligned += 8 - (data_aligned % 8);
+                }
+                uint16_t final = data_aligned + (4 * sizeof(uint16_t));
+
+                //Create variables to store current and chosen addresses
+                uint16_t cur = 0;
+                uint16_t chosen = UINT16_MAX;
+
+                //First fit algorithm
+                while (cur != UINT16_MAX){
+                    //Store all vals from the header array
+                    uint16_t *h = (uint16_t *)(memory + cur);
+                    uint16_t next = h[1];
+                    uint16_t size = h[2];
+                    uint16_t used = h[3];
+
+                    //Check if current block is not used and big enough
+                    if (!used && size >= final){
+                        //Select current and break
+                        chosen = cur;
+                        break;
+                    }
+
+                    //Increment to next
+                    cur = next;
+                }
+
+                //Check if end reached and memory couldnt fit anywhere
+                if (chosen == UINT16_MAX){
+                    //Print and move to next line
+                    printf("alloc %u: FAILED\n", n);
+                    continue;
+                }
+
+                //Set vals to the headers where chosen
+                uint16_t *h = (uint16_t *)(memory + chosen);
+                uint16_t prev = h[0];
+                uint16_t next = h[1];
+                uint16_t size = h[2];
+
+                //Claculate how much left is remaining in the block
+                uint16_t remain = size - final;
+
+                //Check if remainder is big enough to need to split
+                if (remain >= (4 * sizeof(uint16_t)) + 8){
+                    //Set new address after the final to store start of new block
+                    uint16_t new_addr = chosen + final;
+
+                    //Set size and update used
+                    h[1] = new_addr;
+                    h[2] = final;
+                    h[3] = 1;
+
+                    //Create header for new block
+                    uint16_t *new_h = (uint16_t *)(memory + new_addr);
+                    new_h[0] = chosen;
+                    new_h[1] = next;
+                    new_h[2] = remain;
+                    new_h[3] = 0;
+
+                    //Check if next space exists
+                    if (next != UINT16_MAX){
+                        //Update next and prev
+                        uint16_t *next_h = (uint16_t *)(memory + next);
+                        next_h[0] = new_addr;
+                    }
+                } 
+                else{
+                    //No split keep entire block
+                    h[3] = 1;
+                }
+
+                //Check if allocations hit max
+                if (alloc_count == max){
+                    //Double max
+                    max *= 2;
+
+                    //Reallocate the memory
+                    uint16_t *new = realloc(alloc_addr, max * sizeof(uint16_t));
+
+                    //Return if memory allocation fail
+                    if (!new){
+                        free(alloc_addr);
+                        fclose(fp);
+                        return 1;
+                    }
+
+                    //Set array the new bigger array
+                    alloc_addr = new;
+                }
+
+                //Set the current index to the chosen block address
+                alloc_addr[alloc_count] = chosen;
+
+                //Increment count
+                alloc_count++;
+            }
+
+            //Check if mmap
+            if (strcmp(action, "mmap") == 0){
+                freelist_mmap(memory);
+            }
+        }
+    }
+
+    //Close and free memory
+    fclose(fp);
+    free(alloc_addr);
     return 0;
 }
