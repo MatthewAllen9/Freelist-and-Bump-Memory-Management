@@ -269,7 +269,7 @@ int main(int argc, char *argv[]){
                         //Best fit algorithm
                         else if (strategy == 2){
                             //Check if blocks size is smaller and update
-                            if (size < best_size){
+                            if (size <= best_size){
                                 best_size = size;
                                 chosen = cur;
                             }
@@ -375,6 +375,7 @@ int main(int argc, char *argv[]){
 
                 //Get the header using address at id
                 uint16_t addr = alloc_addr[id];
+                alloc_addr[id] = UINT16_MAX;
                 uint16_t *h = (uint16_t *)(memory + addr);
 
                 //Update to be free
