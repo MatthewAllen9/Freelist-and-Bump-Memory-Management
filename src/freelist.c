@@ -198,6 +198,13 @@ int main(int argc, char *argv[]){
                     //Align it
                     data_aligned += 8 - (data_aligned % 8);
                 }
+
+                //Check if 0 memory is allocated
+                if (data_aligned == 0){
+                    data_aligned = 8;   
+                } 
+
+                //Set the final amount of space to the aligned data plus header
                 uint16_t final = data_aligned + (4 * sizeof(uint16_t));
 
                 //Create variables to store current and chosen addresses
@@ -258,7 +265,7 @@ int main(int argc, char *argv[]){
 
                     //Check if next space exists
                     if (next != UINT16_MAX){
-                        //Update next and prev
+                        //Update prev
                         uint16_t *next_h = (uint16_t *)(memory + next);
                         next_h[0] = new_addr;
                     }
@@ -290,12 +297,80 @@ int main(int argc, char *argv[]){
                 //Set the current index to the chosen block address
                 alloc_addr[alloc_count] = chosen;
 
+                //Print for each allocation
+                printf("alloc %u: OK id=%zu data_ptr=%u\n", n, alloc_count, (unsigned)(chosen + (4 * sizeof(uint16_t))));
+
                 //Increment count
                 alloc_count++;
             }
+            //Check if dealloc is called
+            else if (strcmp(action, "dealloc") == 0){
+                //Store id that wil be deallocated
+                size_t id = (size_t)n;
 
+                //Check for freed or invalid id
+                if (id >= alloc_count || alloc_addr[id] == UINT16_MAX){
+                    //Print and skip action
+                    printf("dealloc %u: FAILED\n", n);
+                    continue;
+                }
+
+                //Get the header using address at id
+                uint16_t addr = alloc_addr[id];
+                uint16_t *h = (uint16_t *)(memory + addr);
+
+                //Update to be free
+                h[3] = 0;
+
+                //Store address of next block
+                uint16_t next = h[1];
+
+                //Check if next block is within bounds
+                if (next != UINT16_MAX){
+
+                    //Set new to next location
+                    uint16_t *new_h = (uint16_t *)(memory + next);
+                    //Check if next is free
+                    if (new_h[3] == 0){
+                        //Merge into bigger block by combining size and setting next
+                        h[2] = (uint16_t)(h[2] + new_h[2]);
+                        h[1] = new_h[1];
+
+                        //Update prev address
+                        if (new_h[1] != UINT16_MAX){
+                            uint16_t *next_n = (uint16_t *)(memory + new_h[1]);
+                            next_n[0] = addr;
+                        }
+                    }
+                }
+
+                //Merge with prev if prev was free
+                uint16_t prev = h[0];
+
+                //Check if prev is in bounds
+                if (prev != UINT16_MAX){
+
+                    //Set new to next location
+                    uint16_t *prev_h = (uint16_t *)(memory + prev);
+
+                    //Check if next is free
+                    if (prev_h[3] == 0){
+                        //Merge prev to make bigger block
+                        prev_h[2] = (uint16_t)(prev_h[2] + h[2]);
+                        prev_h[1] = h[1];
+
+                        //Update prev address for next block
+                        if (h[1] != UINT16_MAX) {
+                            uint16_t *next_h = (uint16_t *)(memory + h[1]);
+                            next_h[0] = prev;
+                        }
+                    }
+                }
+
+                printf("dealloc %u: OK\n", n);
+            }
             //Check if mmap
-            if (strcmp(action, "mmap") == 0){
+            else if (strcmp(action, "mmap") == 0){
                 freelist_mmap(memory);
             }
         }
