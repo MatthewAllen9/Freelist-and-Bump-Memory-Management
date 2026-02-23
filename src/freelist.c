@@ -203,7 +203,6 @@ int main(int argc, char *argv[]){
 
     //Create variable to hold best waste remainder
     uint16_t best_waste = 0;
-    uint16_t found = 0;
 
     //Read each line
     char line[100];
@@ -274,19 +273,17 @@ int main(int argc, char *argv[]){
                         //Best fit algorithm
                         if (strategy == 2){
                             //Check if blocks remainder is less and update
-                            if (!found || waste < best_waste){
+                            if (chosen == UINT16_MAX || waste < best_waste){
                                 best_waste = waste;
                                 chosen = cur;
-                                found = 1;
                             }
                         }
                         //Worst fit algorithm
                         else{
                             //Check if blocks remainder is greater and update
-                            if (!found || waste > best_waste){
+                            if (chosen == UINT16_MAX || waste < best_waste) {
                                 best_waste = waste;
                                 chosen = cur;
-                                found = 1;
                             }
                         }
                     }
