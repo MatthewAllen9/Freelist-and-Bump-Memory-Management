@@ -98,59 +98,45 @@ int main(int argc, char *argv[]){
         }
         //Set filename
         fName = argv[1];
-    } 
-    //Check with strategy flag
-    else if (argc == 3){
+    } else if (argc == 3){
         //Check if first argument is the flag
         if (argv[1][0] == '-'){
             //Set flag
             if (strcmp(argv[1], "-f") == 0){
                 strategy = 1;
-            }
-            else if (strcmp(argv[1], "-b") == 0){
+            } else if (strcmp(argv[1], "-b") == 0){
                 strategy = 2;
-            } 
-            else if (strcmp(argv[1], "-w") == 0){
+            } else if (strcmp(argv[1], "-w") == 0){
                 strategy = 3;
-            }
-            else if (strcmp(argv[1], "-h") == 0){ 
+            } else if (strcmp(argv[1], "-h") == 0){ 
                 usage();
                 return 0;
-            }
-            else{ 
+            } else{ 
                 usage();
                 return 1;
             }
             fName = argv[2];
-        }
-        //Check if flag is second arguement
-        else if (argv[2][0] == '-'){
+        } else if (argv[2][0] == '-'){
             //Set flags
             if (strcmp(argv[2], "-f") == 0){
                 strategy = 1;
-            }
-            else if (strcmp(argv[2], "-b") == 0){
+            } else if (strcmp(argv[2], "-b") == 0){
                 strategy = 2;
-            }
-            else if (strcmp(argv[2], "-w") == 0){
+            } else if (strcmp(argv[2], "-w") == 0){
                 strategy = 3;
-            }
-            else if (strcmp(argv[2], "-h") == 0){ 
+            } else if (strcmp(argv[2], "-h") == 0){ 
                 usage();
                 return 0;
-            }
-            else{ 
+            } else{ 
                 usage();
                 return 1;
             }
             fName = argv[1];
-        }
-        else{
+        } else{
             usage();
             return 1;
         }
-    }
-    else{
+    } else{
         usage();
         return 1;
     }
@@ -158,14 +144,11 @@ int main(int argc, char *argv[]){
     //Print strategy
     if (strategy == 1){
         printf("Strategy: first-fit\n");
-    }
-    else if (strategy == 2){
+    } else if (strategy == 2){
         printf("Strategy: best-fit\n");
-    }
-    else{
+    } else{
         printf("Strategy: worst-fit\n");
     }
-
 
     //Open file
     FILE *fp = fopen(fName, "r");
@@ -246,9 +229,7 @@ int main(int argc, char *argv[]){
                 if (strategy == 2){
                     //Start with biggest possible waste
                     best_waste = UINT16_MAX;
-                } 
-                //Check for worst case
-                else if (strategy == 3){
+                } else if (strategy == 3){
                     //Start with smallest possible waste
                     best_waste = 0;
                 }
@@ -281,9 +262,7 @@ int main(int argc, char *argv[]){
                                 chosen = cur;
                                 found = 1;
                             }
-                        }
-                        //Worst fit algorithm
-                        else{
+                        } else{
                             //Check if blocks remainder is greater and update
                             if (!found || waste > best_waste){
                                 best_waste = waste;
@@ -336,8 +315,7 @@ int main(int argc, char *argv[]){
                         uint16_t *next_h = (uint16_t *)(memory + next);
                         next_h[0] = new_addr;
                     }
-                } 
-                else{
+                } else{
                     //No split keep entire block
                     h[3] = 1;
                 }
@@ -369,9 +347,7 @@ int main(int argc, char *argv[]){
 
                 //Increment count
                 alloc_count++;
-            }
-            //Check if dealloc is called
-            else if (strcmp(action, "dealloc") == 0){
+            } else if (strcmp(action, "dealloc") == 0){
                 //Store id that wil be deallocated
                 size_t id = (size_t)n;
 
@@ -436,9 +412,7 @@ int main(int argc, char *argv[]){
                 }
 
                 printf("dealloc %u: OK\n", n);
-            }
-            //Check if mmap
-            else if (strcmp(action, "mmap") == 0){
+            } else if (strcmp(action, "mmap") == 0){
                 freelist_mmap(memory);
             }
         }
