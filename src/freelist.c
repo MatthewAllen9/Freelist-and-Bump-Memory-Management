@@ -239,6 +239,9 @@ int main(int argc, char *argv[]){
                 uint16_t cur = 0;
                 uint16_t chosen = UINT16_MAX;
 
+                //Set found to not found
+                uint16_t found = 0;
+
                 //Check for best fit
                 if (strategy == 2){
                     //Start with biggest possible waste
@@ -273,17 +276,19 @@ int main(int argc, char *argv[]){
                         //Best fit algorithm
                         if (strategy == 2){
                             //Check if blocks remainder is less and update
-                            if (chosen == UINT16_MAX || waste < best_waste){
+                            if (!found || waste < best_waste){
                                 best_waste = waste;
                                 chosen = cur;
+                                found = 1;
                             }
                         }
                         //Worst fit algorithm
                         else{
                             //Check if blocks remainder is greater and update
-                            if (chosen == UINT16_MAX || waste < best_waste){
+                            if (!found || waste > best_waste){
                                 best_waste = waste;
                                 chosen = cur;
+                                found = 1;
                             }
                         }
                     }
