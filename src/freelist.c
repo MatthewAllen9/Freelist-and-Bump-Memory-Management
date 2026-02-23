@@ -236,7 +236,21 @@ int main(int argc, char *argv[]){
                 uint16_t cur = 0;
                 uint16_t chosen = UINT16_MAX;
 
-                //First fit algorithm
+                //Create variable to hold best current size
+                uint16_t best_size = 0;
+
+                //Check for best fit
+                if (strategy == 2){
+                    //Set best size to the biggest possible single block
+                    best_size = UINT16_MAX;
+                } 
+                //Check for worst case
+                else if (strategy == 3){
+                    //Start with smallest possible block
+                    best_size = 0;
+                }
+
+                //Loop through all blocks
                 while (cur != UINT16_MAX){
                     //Store all vals from the header array
                     uint16_t *h = (uint16_t *)(memory + cur);
@@ -246,9 +260,28 @@ int main(int argc, char *argv[]){
 
                     //Check if current block is not used and big enough
                     if (!used && size >= final){
-                        //Select current and break
-                        chosen = cur;
-                        break;
+                        //First fit algorithm
+                        if (strategy == 1){
+                            //Select first current and break
+                            chosen = cur;
+                            break;
+                        }
+                        //Best fit algorithm
+                        else if (strategy == 2){
+                            //Check if blocks size is smaller and update
+                            if (size < best_size){
+                                best_size = size;
+                                chosen = cur;
+                            }
+                        }
+                        //Worst fit algorithm
+                        else{
+                            if (size > best_size){
+                                //Check if block is bigger and update
+                                best_size = size;
+                                chosen = cur;
+                            }
+                        }
                     }
 
                     //Increment to next
