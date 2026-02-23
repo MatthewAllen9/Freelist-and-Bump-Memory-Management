@@ -43,6 +43,7 @@ Examples:
 Linux SOCS server
 
 Compilation: make all
+
 Run Code: ./freelist <input.txt> [strategyFlag]
 
 Optional Flags: 
