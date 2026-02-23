@@ -18,7 +18,7 @@ Memory instructions incliding allocations and deallocations are read from an inp
 
 The simulated memory is a byte array which contains headers and memory space. Each header holds the preveous block, next block, block size and if the block is used or free. 
 
-'''
+```
 +------------------+
 | prev pointer     |
 | next pointer     |
@@ -27,7 +27,7 @@ The simulated memory is a byte array which contains headers and memory space. Ea
 +------------------+
 | data             |
 +------------------+
-'''
+```
 
 ## Input File Commands
 
@@ -62,18 +62,18 @@ Examples:
 
 input.txt
 
-'''
+```
 alloc 100
 alloc 200
 dealloc 0
 mmap
-'''
+```
 
 ./freelist input.txt
 
-'''
+```
 Strategy: first-fit
 alloc 100: OK id=0 data_ptr=8
 alloc 200: OK id=1 data_ptr=120
 dealloc 0: OK
-'''
+```
