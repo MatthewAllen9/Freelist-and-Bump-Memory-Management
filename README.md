@@ -1,7 +1,4 @@
-# CIS3110 A2 Freelist and Bump Memory Management
-### Full Name: Matthew Allen
-### Student id: 1313528
-
+# Freelist and Bump Memory Management
 
 ## Description
 
